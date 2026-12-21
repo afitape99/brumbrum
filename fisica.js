@@ -260,11 +260,11 @@ export function enCuna(m, b, tq = 0.25, vmax = 0) {
 // Valores por lado elegidos con una busqueda sobre esta fisica (la de choques es caotica: si se cambia la pista o la fisica
 // hay que volver a buscarlos). v: velocidad de llegada por la ventana; s1/a1/d1: subida (cuadros), cuanto se aprieta (0..1: suave, para que no
 // pegue contra la pared del podio) y demora (s) del primer flipper; f2: distancia extra al bate del segundo flipper a la que se dispara el golpecito; a2/s2/m2/d2: cuanto se aprieta
-// (0..1), subida y mantenido (cuadros) y demora del golpecito; rG/dG/sG: la medialuna golpea al vuelo cuando la pelota
-// entra a rG de la cuna, con demora dG y subida sG (cuadros).
+// (0..1), subida y mantenido (cuadros) y demora del golpecito; xG/yG/dG/sG: la medialuna golpea al vuelo cuando la pelota
+// pasa sobre el centro de la cuna (xG/yG), con demora dG y subida sG (cuadros).
 export const LADOS_JUEGO = {
   L: { v: 0.12, s1: 1.6, a1: 0.6, d1: 0.13, f2: -0.01, a2: 0.6, s2: 1, m2: 4, d2: 0.13, rG: 0.07, dG: 0, sG: 2 },
-  R: { v: 0.16, s1: 1.6, a1: 0.6, d1: 0, f2: -0.01, a2: 0.8, s2: 1.5, m2: 4, d2: 0.16, rG: 0.07, dG: 0, sG: 2 },
+  R: { v: 0.16, s1: 1.6, a1: 0.6, d1: 0, f2: -0.01, a2: 0.7, s2: 2, m2: 4, d2: 0.13, xG: 0.005, yG: 0.03, dG: 0.02, sG: 2 }, // la azul es su espejo (generar_recorrido)
 };
 export function guionJuego(D, o = {}) {
   const esperaR = o.esperaR ?? 0, lados = { L: { ...LADOS_JUEGO.L, ...(o.L || {}) }, R: { ...LADOS_JUEGO.R, ...(o.R || {}) } };
@@ -272,9 +272,10 @@ export function guionJuego(D, o = {}) {
   const lado = (s) => {
     const otro = s === 'L' ? 'R' : 'L', c = lados[s], sg = s === 'L' ? 1 : -1;
     const fl = M('flipper_' + s + '1'), fl2 = M('flipper_' + otro + '2'), gp = M('golpeador_' + otro), el = D.elev.find((e) => e.name === 'elevador_' + otro);
-    // medialuna AL VUELO: golpea cuando la pelota viene cayendo y entra a rG de la cuna (no espera a que quede quieta)
+    // medialuna AL VUELO y CON EL CENTRO: golpea cuando la pelota, cayendo, pasa sobre el centro de la cuna (a menos de xG en x
+    // y de yG por encima); con rG (valores viejos) dispara apenas entra a ese radio
     const gc = [(gp.box[0] + gp.box[1]) / 2, (gp.box[2] + gp.box[3]) / 2];
-    const alVuelo = (b) => b && b.mode === 'mesa' && b.vy <= 0 && Math.hypot(b.x - gc[0], b.y - gc[1]) < c.rG;
+    const alVuelo = (b) => b && b.mode === 'mesa' && (c.xG != null ? Math.abs(b.x - gc[0]) < c.xG && b.y - gc[1] < c.yG : b.vy <= 0 && Math.hypot(b.x - gc[0], b.y - gc[1]) < c.rG);
     const llega2 = (b) => b && b.mode === 'mesa' && sg * b.vx > 0 && Math.hypot(b.x - fl2.piv[0], b.y - fl2.piv[1]) < fl2.L + c.f2;
     return [
       { nombre: 'flipper ' + fl.btn, boton: fl.btn, sube: c.s1 / 24, amp: c.a1 ?? 1, demora: c.d1, cuando: (B) => zonaFlipper(fl, B[s]) },

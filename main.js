@@ -383,11 +383,18 @@ function measurePress() { for (const id of BTN_IDS) state.press[id] = Math.min(1
 
 // ---------- armado: vista explotada (todo esta siempre, separado en altura, y se junta con el scroll) ----------
 // desde arriba: infraestructura, mecanismos de arriba, tabla (centro), mecanismos de abajo, caja contenedora.
-const EXPLODE = { arriba_infra: 0.42, arriba_moviles: 0.2, tabla: 0, abajo_bloque: -0.22, arriba_caja: -0.48 };
-const STAGES = { arriba_moviles: [30, 95], arriba_infra: [70, 140], abajo_bloque: [125, 195], arriba_caja: [175, 242], tabla: [0, 1] };
+const EXPLODE = { arriba_infra: 0.42, arriba_moviles: 0.2, tabla: 0, abajo_bloque: -0.22 };
+const STAGES = { arriba_moviles: [30, 95], arriba_infra: [70, 140], abajo_bloque: [125, 195], tabla: [0, 1] };
+// la CAJA no esta al principio: al final del armado entra pared por pared, cada una deslizandose desde su costado
+// (el piso, si tiene, sube desde abajo). [lado, cuadro en que aparece, cuadro en que llega]. El frente (logo de F1) es el ultimo.
+const CAJA_PAREDES = [['piso', 168, 196], ['-z', 180, 206], ['-x', 190, 216], ['+x', 200, 226], ['+z', 212, 244]];
+const CAJA_DESLIZ = 0.32; // metros desde donde entra cada pared
+const cajaPartes = [];
 const explodeNodes = [];
 function setupExplode(model, markers) {
   applyPose(F_REPOSO); model.updateMatrixWorld(true);
+  // desplazamiento de cada pared de la caja en el espacio de la caja, con la caja en reposo (la animacion le cambia la escala)
+  for (const p of cajaPartes) { const c = p.o.parent, p0 = c.getWorldPosition(new THREE.Vector3()); p.dir.copy(c.worldToLocal(p0.clone().add(p.W))).sub(c.worldToLocal(p0.clone())); }
   const groupOf = new Map();
   for (const c of markers.conjuntos) if (c.name in EXPLODE) for (const n of c.nodes) groupOf.set(n, c.name);
   for (const [n, g] of groupOf) {
@@ -410,7 +417,58 @@ function explodeOffset(g, frame) {
   const [a, b] = STAGES[g];
   return EXPLODE[g] * (1 - smooth01((frame - a) / (b - a)));
 }
+// corta la malla de la caja en paredes (por la posicion y la normal de cada triangulo) y le pasa a cada pared sus stickers
+function splitCaja(model) {
+  const caja = model.getObjectByName('caja'); if (!caja || !caja.isMesh) return;
+  const g0 = caja.geometry.index ? caja.geometry.toNonIndexed() : caja.geometry.clone();
+  g0.computeBoundingBox(); const bb = g0.boundingBox, ctr = bb.getCenter(new THREE.Vector3()), half = bb.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+  const ax = ['x', 'y', 'z'], v = ax.reduce((p, q) => (half[q] < half[p] ? q : p)); // el eje corto es el vertical
+  const [ha, hb] = ax.filter((q) => q !== v);
+  const pos = g0.attributes.position, nor = g0.attributes.normal, n = pos.count / 3, lado = new Array(n);
+  const P = new THREE.Vector3(), N = new THREE.Vector3(), t = new THREE.Vector3();
+  const sideOf = (q, s) => (s > 0 ? '+' : '-') + q;
+  for (let i = 0; i < n; i++) {
+    P.set(0, 0, 0); N.set(0, 0, 0);
+    for (let j = 0; j < 3; j++) { P.add(t.fromBufferAttribute(pos, i * 3 + j)); if (nor) N.add(t.fromBufferAttribute(nor, i * 3 + j)); }
+    P.multiplyScalar(1 / 3); N.normalize();
+    const ua = (P[ha] - ctr[ha]) / half[ha], ub = (P[hb] - ctr[hb]) / half[hb];
+    lado[i] = Math.abs(N[v]) > 0.9 && Math.max(Math.abs(ua), Math.abs(ub)) < 0.85 ? 'piso' : Math.abs(ua) >= Math.abs(ub) ? sideOf(ha, ua) : sideOf(hb, ub);
+  }
+  caja.updateWorldMatrix(true, false);
+  // los lados se nombran en coordenadas del mundo (x / z de three) para que coincidan con CAJA_PAREDES
+  const mundo = (s) => { if (s === 'piso') return s; const d = new THREE.Vector3(); d[s[1]] = s[0] === '+' ? 1 : -1; d.transformDirection(caja.matrixWorld); return Math.abs(d.x) > Math.abs(d.z) ? (d.x > 0 ? '+x' : '-x') : (d.z > 0 ? '+z' : '-z'); };
+  const grupos = new Map();
+  for (let i = 0; i < n; i++) { const k = lado[i]; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(i); }
+  for (const [k, tris] of grupos) {
+    const g = new THREE.BufferGeometry();
+    for (const [name, at] of Object.entries(g0.attributes)) {
+      const it = at.itemSize, arr = new at.array.constructor(tris.length * 3 * it);
+      tris.forEach((tIdx, o) => arr.set(at.array.subarray(tIdx * 3 * it, tIdx * 3 * it + 3 * it), o * 3 * it));
+      g.setAttribute(name, new THREE.BufferAttribute(arr, it, at.normalized));
+    }
+    const mesh = new THREE.Mesh(g, caja.material); mesh.name = 'caja_' + k;
+    caja.add(mesh);
+    const lw = mundo(k), W = lw === 'piso' ? new THREE.Vector3(0, -1, 0) : new THREE.Vector3(lw[1] === 'x' ? (lw[0] === '+' ? 1 : -1) : 0, 0, lw[1] === 'z' ? (lw[0] === '+' ? 1 : -1) : 0);
+    const spec = CAJA_PAREDES.find((c) => c[0] === lw) || CAJA_PAREDES[0];
+    cajaPartes.push({ o: mesh, lado: lw, W: W.multiplyScalar(CAJA_DESLIZ), dir: new THREE.Vector3(), a: spec[1], b: spec[2] }); // dir: en setupExplode
+  }
+  // stickers: cada uno va con la pared en la que esta pegado
+  for (const ch of caja.children.slice()) {
+    if (!/^decal_/.test(ch.name)) continue;
+    ch.geometry.computeBoundingBox(); const c = ch.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(ch.matrix);
+    const ua = (c[ha] - ctr[ha]) / half[ha], ub = (c[hb] - ctr[hb]) / half[hb];
+    const k = Math.abs(ua) >= Math.abs(ub) ? sideOf(ha, ua) : sideOf(hb, ub);
+    const wall = cajaPartes.find((p) => p.o.name === 'caja_' + k); if (wall) wall.o.add(ch);
+  }
+  // la malla original queda vacia (el nodo sigue, por si la animacion lo mueve)
+  const vacia = new THREE.BufferGeometry(); vacia.setAttribute('position', new THREE.Float32BufferAttribute([], 3)); caja.geometry = vacia;
+  state.cajaPartes = cajaPartes.map((p) => p.lado + ' ' + p.a + '-' + p.b + ' tris ' + grupos.get(p.o.name.slice(5)).length);
+}
 function applyExplode(frame) {
+  for (const p of cajaPartes) {
+    const w = smooth01((frame - p.a) / (p.b - p.a)), on = frame >= p.a;
+    p.o.visible = on; p.o.position.copy(p.dir).multiplyScalar(on ? 1 - w : 0); // escondida espera en su lugar (no agranda el encuadre)
+  }
   for (const e of explodeNodes) {
     const d = explodeOffset(e.g, frame) - (e.anc ? explodeOffset(e.anc, frame) : 0);
     e.o.position.copy(e.base).addScaledVector(e.dir, d);
@@ -692,6 +750,7 @@ async function onLoaded(gltf, markers) {
   const model = gltf.scene;
   scene.add(model);
   state.model = model;
+  splitCaja(model);
   setupFx(model, markers);
   if (!gltf.animations.length) { showError('El modelo no trae animacion.'); return; }
   setupActions(model, gltf.animations[0], markers);
