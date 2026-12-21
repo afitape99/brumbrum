@@ -283,6 +283,12 @@ export function guionJuego(D, o = {}) {
       { nombre: 'elevador ' + el.btn, boton: el.btn, demora: 0.04, sube: 5 / 24, mantiene: 16 / 24, cuando: (B) => B[s] && B[s].mode === 'pozo' && B[s].e === el },
     ];
   };
+  if (o.solo) { // una sola pelota, entrando a los 0,2 s (para armar la otra en espejo)
+    const pasos = [{ nombre: 'entra ' + o.solo, entra: o.solo, t: 0.2 }];
+    lado(o.solo).forEach((p) => { p.despues = pasos.length - 1; pasos.push(p); });
+    const s = o.solo === 'L' ? -1 : 1;
+    return { bolas: { [o.solo]: { x: s * 0.2383, y: 0.36, vx: 0, vy: -lados[o.solo].v, modo: 'entra' } }, pasos };
+  }
   const pasos = [{ nombre: 'entra L', entra: 'L', t: 0.2 }];
   const L = lado('L'); L.forEach((p) => { p.despues = pasos.length - 1; pasos.push(p); });
   pasos.push({ nombre: 'entra R', entra: 'R', despues: pasos.length - 1, espera: esperaR }); // apenas el elevador azul despide a la suya

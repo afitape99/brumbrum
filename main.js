@@ -169,7 +169,6 @@ function orbitBy(dx, dy) {
   _off.subVectors(camera.position, controls.target); _sph.setFromVector3(_off);
   _sph.theta += dx * 0.0045; _sph.phi = Math.max(0.08, Math.min(Math.PI - 0.08, _sph.phi + dy * 0.0045));
   _off.setFromSpherical(_sph); camera.position.copy(controls.target).add(_off);
-  tipSeen();
 }
 
 addEventListener('wheel', (ev) => {
@@ -196,7 +195,7 @@ addEventListener('keydown', (ev) => {
 });
 $('exit').addEventListener('click', backToStart);
 $('skip').addEventListener('click', skipToEnd);
-// cartel del final: indica que los botones se pueden tocar. Se va despues de la primera interaccion en explorar.
+// cartel del final: indica que los botones se pueden tocar. Queda hasta que se hace clic en un boton.
 const tipEl = $('tip');
 let tipDone = false;
 function tipSeen() { if (state.explore && !tipDone) { tipDone = true; tipEl.classList.add('off'); } }
@@ -215,14 +214,13 @@ function orbToPos(o, out) {
   out.set(Math.sin(o.az * DEG) * Math.cos(o.el * DEG), Math.sin(o.el * DEG), Math.cos(o.az * DEG) * Math.cos(o.el * DEG)).multiplyScalar(o.dist).add(o.target);
   return out;
 }
-// armado: vista alta y casi cenital, de lejos para que entre toda la pila explotada; se acerca a medida que se junta
-const CAM_KEYS_SRC = [
-  [1, orb(18, 40, 2.95, 0, -0.03, 0)],
-  [30, orb(21, 42, 2.9, 0, -0.03, 0)],
-  [150, orb(27, 50, 2.35, 0, -0.03, 0)],
-  [240, orb(32, 58, 1.8, 0, -0.03, 0)],
-  [F_ARMADO_FIN, orb(32, 58, 1.8, 0, -0.03, 0)],
-];
+// CAMARA QUIETA: una sola vista durante todo el armado; un paso suave a la vista del juego; en el juego queda quieta del
+// lado de la pelota azul y cuando sale la roja cambia, suave, a la vista en espejo. La distancia la pone el encuadre
+// automatico con cajas fijas por tramo (no cambia cuadro a cuadro), asi que entre esos movimientos no se mueve nada.
+const POSE_ARMADO = orb(24, 46, 1, 0, -0.03, 0);
+const AZ_JUEGO = 14, POSE_AZUL = orb(AZ_JUEGO, 64, 1, 0, -0.03, 0), POSE_ROJA = orb(-AZ_JUEGO, 64, 1, 0, -0.03, 0);
+const CAMBIO_LADO = 60; // cuadros que tarda en cambiar de lado
+const CAM_KEYS_SRC = [[1, POSE_ARMADO], [F_ARMADO_FIN, POSE_ARMADO]];
 let camKeys = [];
 function buildCamKeys(m) {
   const k = CAM_KEYS_SRC.slice();
@@ -231,7 +229,8 @@ function buildCamKeys(m) {
     for (const id of BTN_IDS) { k.push([b[id].frame_start, state.btnPoses[id]]); k.push([b[id].frame_end, state.btnPoses[id]]); }
     k.push([F_FUNC_FIN, orb(30, 40, 1.7)]);
   }
-  k.push([F_JUEGO + 4, orb(8, 66, 1.5, 0, -0.03, 0)], [FRAME_MAX, orb(20, 58, 2.0, 0, -0.03, 0)]);
+  const G = rec ? rec.G0 : F_JUEGO, cam = rec ? Math.min(rec.cambio, rec.fin) : 200;
+  k.push([F_JUEGO + 4, POSE_AZUL], [G + cam, POSE_AZUL], [G + cam + CAMBIO_LADO, POSE_ROJA], [FRAME_MAX, POSE_ROJA]);
   k.sort((a, c) => a[0] - c[0]);
   camKeys = k;
 }
@@ -261,7 +260,7 @@ function resize() {
 new ResizeObserver(resize).observe(stageEl);
 addEventListener('resize', resize);
 
-controls.addEventListener('start', () => { tipSeen(); state.dragging = true; if (!state.explore) { state.userBlend = 1; state.userPose = null; } if (state.hoverId) setHover(null); });
+controls.addEventListener('start', () => { state.dragging = true; if (!state.explore) { state.userBlend = 1; state.userPose = null; } if (state.hoverId) setHover(null); });
 controls.addEventListener('end', () => {
   state.dragging = false;
   if (!state.explore) { state.userHold = performance.now() + 1500; state.userPose = { pos: camera.position.clone(), target: controls.target.clone() }; }
@@ -284,6 +283,7 @@ function setupFx(model, markers) {
     const m = o.material.clone();
     o.material = m;
     m.envMapIntensity = 1;
+    if (o.name === 'recogedor') { m.color.set('#29292c'); if (m.roughness !== undefined) m.roughness = 0.6; } // asoma afuera de la caja, abajo del logo: negro como la caja
     const isAcrylic = m.name === 'acrilico';
     if (isAcrylic) { m.side = THREE.FrontSide; m.depthWrite = false; o.renderOrder = 10; m.color.setRGB(0.22, 0.5, 0.72); m.opacity = 0.55; } // sin bordes ni caras traseras: se ve como UNA placa
     const isDecal = /^decal_/.test(o.name); // stickers y vinilos: planos finos pegados a una pieza
@@ -527,9 +527,9 @@ let rec = null;
 const recP = fetch('./assets/juego_recorrido.json').then((r) => r.json()).then((d) => {
   rec = d; rec.entra = {};
   for (const k of Object.keys(d.bolas)) { const a = d.bolas[k]; let f = 0; while (f < d.cuadros && !a[f * 4 + 3]) f++; rec.entra[k] = f; }
-  // la camara pasa a acompanar a la roja cuando la azul ya aterrizo en el podio
+  // la camara cambia de lado (a la vista de la roja) cuando despega la azul
   const ev = d.eventos.find((e) => e[1] === 'entra R'), evE = d.eventos.find((e) => /^elevador/.test(e[1]));
-  rec.cambio = ev ? Math.max(ev[0], evE ? evE[0] + 26 : 0) : d.cuadros;
+  rec.cambio = ev ? Math.max(ev[0], evE ? evE[0] + 12 : 0) : d.cuadros; // cambio de lado: apenas despega la azul, termina antes del flipper rojo
   rec.fin = Math.min(d.cuadros - 30, d.eventos[d.eventos.length - 1][0] + 45); // la ultima pelota ya entro al podio
   // ritmo del juego: GAME_RATE salvo el golpecito del segundo flipper y el vuelo del elevador, que van mas lentos (cerca de
   // la velocidad real) para que se vean. [cuadro del juego, segundos para llegar desde el anterior]
@@ -672,7 +672,7 @@ canvas.addEventListener('wheel', (ev) => {
     zoom.anim = null; state.tween = null;
     _zv.subVectors(camera.position, controls.target);
     _zv.setLength(THREE.MathUtils.clamp(_zv.length() * f, controls.minDistance, controls.maxDistance));
-    camera.position.copy(controls.target).add(_zv); tipSeen();
+    camera.position.copy(controls.target).add(_zv);
   } else zoom.k = THREE.MathUtils.clamp(zoom.k * f, 0.45, 2.5);
 }, { capture: true, passive: false });
 const _zv = new THREE.Vector3();
@@ -702,8 +702,9 @@ async function onLoaded(gltf, markers) {
   setupBalls(model);
   computeBtnPoses(model);
   measureBoxes(model);
-  buildCamKeys(markers);
   await recP;
+  buildCamKeys(markers);
+  measureBallBox();
   buildStops(markers);
   state.loaded = true;
   state.loadMs = Math.round(performance.now() - t0);
@@ -742,11 +743,19 @@ function measureBoxes(model) {
 const _box = new THREE.Box3(), _pts = Array.from({ length: 10 }, () => new THREE.Vector3());
 const _dir = new THREE.Vector3(), _fw = new THREE.Vector3(), _rt = new THREE.Vector3(), _up2 = new THREE.Vector3(), _p = new THREE.Vector3();
 const FIT_MH = 0.9, FIT_MV = 0.82; // fraccion de la pantalla que puede ocupar (ancho / alto)
+// cajas fijas: ARMADO = la union de todas las del armado (la pila explotada mas alta), JUEGO = modelo armado + todo el
+// recorrido de las pelotas. Entre el armado y el juego se pasa de una a otra junto con la camara.
+let boxArmado = null, boxJuego = null;
+function measureBallBox() {
+  if (!boxes) return;
+  boxArmado = new THREE.Box3(); for (const b of boxes) boxArmado.union(b);
+  boxJuego = boxes[boxes.length - 1].clone();
+  if (rec) for (const k of ['L', 'R']) for (let f = 0; f < rec.cuadros; f++) { recBall(k, f, _q); if (_q[3] > 0.5) boxJuego.expandByPoint(_p.set(_q[0], _q[2], -_q[1])); }
+}
 function boxAt(frame) {
-  if (frame >= F_ARMADO_FIN) return _box.copy(boxes[boxes.length - 1]);
-  let i = 1; while (i < BOX_FRAMES.length - 1 && frame > BOX_FRAMES[i]) i++;
-  const w = Math.min(1, Math.max(0, (frame - BOX_FRAMES[i - 1]) / (BOX_FRAMES[i] - BOX_FRAMES[i - 1])));
-  _box.min.lerpVectors(boxes[i - 1].min, boxes[i].min, w); _box.max.lerpVectors(boxes[i - 1].max, boxes[i].max, w);
+  if (!boxArmado) measureBallBox();
+  const w = smooth01((frame - F_ARMADO_FIN) / (F_JUEGO + 4 - F_ARMADO_FIN));
+  _box.min.lerpVectors(boxArmado.min, boxJuego.min, w); _box.max.lerpVectors(boxArmado.max, boxJuego.max, w);
   return _box;
 }
 function fitCamera(o, frame) {
@@ -754,7 +763,6 @@ function fitCamera(o, frame) {
   const bx = boxAt(frame);
   let n = 0;
   for (let c = 0; c < 8; c++) _pts[n++].set(c & 1 ? bx.max.x : bx.min.x, c & 2 ? bx.max.y : bx.min.y, c & 4 ? bx.max.z : bx.min.z);
-  if (rec && frame >= F_JUEGO - 0.5) for (const k of ['L', 'R']) { recBall(k, frame - rec.G0, _q); if (_q[3] > 0.5) _pts[n++].set(_q[0], _q[2], -_q[1]); }
   applyFov(o.fov);
   const tv = Math.tan(camera.fov * DEG / 2), th = tv * camera.aspect;
   orbToPos({ ...o, dist: 1 }, _dir).sub(o.target).normalize();
@@ -765,7 +773,7 @@ function fitCamera(o, frame) {
     const pd = _p.dot(_dir);
     need = Math.max(need, pd + Math.abs(_p.dot(_rt)) / (th * FIT_MH), pd + Math.abs(_p.dot(_up2)) / (tv * FIT_MV), pd + 0.05);
   }
-  if (need > o.dist) o.dist = need;
+  o.dist = need; // siempre la distancia justa para la caja del tramo (las poses traen 1)
 }
 
 // ---------- bucle ----------
@@ -858,8 +866,8 @@ function tick(now) {
   // --- camara ---
   poseAtFrame(frame, cur);
   { // durante el juego la camara acompana a la pelota que esta jugando, sin perder de vista la tabla
-    let wF = 0;
-    if (!state.explore && rec && frame >= F_JUEGO) {
+    let wF = 0; // la camara ya no sigue a la pelota
+    if (false) {
       const gi = frame - rec.G0, fin = rec.fin;
       wF = smooth01((gi - 6) / 20) * (1 - smooth01((gi - fin) / 30)) * (viewW / viewH < 1 ? 0.5 : 1); // en pantallas verticales acompana menos
     }
