@@ -1,0 +1,972 @@
+{
+ "fps": 24,
+ "frame_start": 1,
+ "frame_end": 1062,
+ "funcionamiento_fin": 546,
+ "conjuntos": [
+  {
+   "name": "tabla",
+   "label": "La tabla",
+   "group": "Tabla",
+   "frame_start": 1,
+   "frame_end": 30,
+   "nodes": [
+    "tablero"
+   ]
+  },
+  {
+   "name": "arriba_caja",
+   "label": "La caja contenedora",
+   "group": "Arriba",
+   "frame_start": 30,
+   "frame_end": 66,
+   "nodes": [
+    "caja"
+   ]
+  },
+  {
+   "name": "arriba_moviles",
+   "label": "Las piezas que se mueven por arriba: 4 flippers, 2 medialunas y 2 octogonos",
+   "group": "Arriba",
+   "frame_start": 78,
+   "frame_end": 114,
+   "nodes": [
+    "bloque_golpeador_L",
+    "bloque_golpeador_R",
+    "elevador_L_octogono",
+    "elevador_R_octogono",
+    "flipper_L1_palanca_abajo",
+    "flipper_L2_palanca_abajo",
+    "flipper_R1_palanca_abajo",
+    "flipper_R2_palanca_abajo",
+    "perno_arco_L",
+    "perno_arco_R"
+   ]
+  },
+  {
+   "name": "arriba_infra",
+   "label": "La infraestructura: gradas laterales, rampa inferior, podio y pared",
+   "group": "Arriba",
+   "frame_start": 126,
+   "frame_end": 162,
+   "nodes": [
+    "pista_salida",
+    "podio",
+    "riel_L",
+    "riel_R",
+    "tapa_pista_L",
+    "tapa_pista_R",
+    "zocalo"
+   ]
+  },
+  {
+   "name": "abajo_bloque",
+   "label": "Todo el mecanismo de abajo, en un solo bloque (con hilos y gomas)",
+   "group": "Abajo",
+   "frame_start": 176,
+   "frame_end": 236,
+   "nodes": [
+    "arandela_m8_L_01",
+    "arandela_m8_L_02",
+    "arandela_m8_L_03",
+    "arandela_m8_L_04",
+    "arandela_m8_L_05",
+    "arandela_m8_L_06",
+    "arandela_m8_L_07",
+    "arandela_m8_L_08",
+    "arandela_m8_L_09",
+    "arandela_m8_L_10",
+    "arandela_m8_L_11",
+    "arandela_m8_L_12",
+    "arandela_m8_R_01",
+    "arandela_m8_R_02",
+    "arandela_m8_R_03",
+    "arandela_m8_R_04",
+    "arandela_m8_R_05",
+    "arandela_m8_R_06",
+    "arandela_m8_R_07",
+    "arandela_m8_R_08",
+    "arandela_m8_R_09",
+    "arandela_m8_R_10",
+    "arandela_m8_R_11",
+    "arandela_m8_R_12",
+    "barra_L",
+    "barra_R",
+    "bloque_piton_L1",
+    "bloque_piton_L2",
+    "bloque_piton_R1",
+    "bloque_piton_R2",
+    "boton_L1_cuerpo",
+    "boton_L1_tornillo",
+    "boton_L1_tuerca",
+    "boton_L2_cuerpo",
+    "boton_L2_tornillo",
+    "boton_L2_tuerca",
+    "boton_L3_cuerpo",
+    "boton_L3_tornillo",
+    "boton_L3_tuerca",
+    "boton_R1_cuerpo",
+    "boton_R1_tornillo",
+    "boton_R1_tuerca",
+    "boton_R2_cuerpo",
+    "boton_R2_tornillo",
+    "boton_R2_tuerca",
+    "boton_R3_cuerpo",
+    "boton_R3_tornillo",
+    "boton_R3_tuerca",
+    "canaleta",
+    "cubo_flipper_L1",
+    "cubo_flipper_L2",
+    "cubo_flipper_R1",
+    "cubo_flipper_R2",
+    "cubo_golpeador_L",
+    "cubo_golpeador_R",
+    "elevador_L_arandela",
+    "elevador_L_brazo",
+    "elevador_L_soporte",
+    "elevador_L_soporte_01",
+    "elevador_L_soporte_02",
+    "elevador_L_soporte_03",
+    "elevador_L_tope1",
+    "elevador_L_tope2",
+    "elevador_L_tope3",
+    "elevador_L_tope4",
+    "elevador_L_tope5",
+    "elevador_L_tope6",
+    "elevador_L_tornillo",
+    "elevador_L_tuerca",
+    "elevador_R_arandela",
+    "elevador_R_brazo",
+    "elevador_R_soporte",
+    "elevador_R_soporte_01",
+    "elevador_R_soporte_02",
+    "elevador_R_soporte_03",
+    "elevador_R_tope1",
+    "elevador_R_tope2",
+    "elevador_R_tope3",
+    "elevador_R_tope4",
+    "elevador_R_tope5",
+    "elevador_R_tope6",
+    "elevador_R_tornillo",
+    "elevador_R_tuerca",
+    "flipper_L1_eje",
+    "flipper_L1_palanca_arriba",
+    "flipper_L2_eje",
+    "flipper_L2_palanca_arriba",
+    "flipper_R1_eje",
+    "flipper_R1_palanca_arriba",
+    "flipper_R2_eje",
+    "flipper_R2_palanca_arriba",
+    "golpeador_L_arandela",
+    "golpeador_L_octogono",
+    "golpeador_L_placa",
+    "golpeador_L_tornillo",
+    "golpeador_L_tuerca",
+    "golpeador_R_arandela",
+    "golpeador_R_octogono",
+    "golpeador_R_placa",
+    "golpeador_R_tornillo",
+    "golpeador_R_tuerca",
+    "goma_flipper_L1",
+    "goma_flipper_L2",
+    "goma_flipper_R1",
+    "goma_flipper_R2",
+    "goma_golpeador_L",
+    "goma_golpeador_R",
+    "hilo_L_elevador",
+    "hilo_L_flipper_cerca",
+    "hilo_L_flipper_lejos",
+    "hilo_L_golpeador",
+    "hilo_R_elevador",
+    "hilo_R_flipper_cerca",
+    "hilo_R_flipper_lejos",
+    "hilo_R_golpeador",
+    "liston_L1",
+    "liston_L2",
+    "liston_L3",
+    "liston_R1",
+    "liston_R2",
+    "liston_R3",
+    "piton_bloque1_L",
+    "piton_bloque1_R",
+    "piton_bloque2_L",
+    "piton_bloque2_R",
+    "piton_boton1_L",
+    "piton_boton1_R",
+    "piton_boton2_L",
+    "piton_boton2_R",
+    "piton_boton3_L",
+    "piton_boton3_R",
+    "piton_liston_L",
+    "piton_liston_R",
+    "piton_marco_alto_L",
+    "piton_marco_alto_R",
+    "piton_marco_bajo_L",
+    "piton_marco_bajo_R",
+    "recogedor",
+    "tornillo_madera_L_01",
+    "tornillo_madera_L_02",
+    "tornillo_madera_L_03",
+    "tornillo_madera_L_04",
+    "tornillo_madera_L_05",
+    "tornillo_madera_L_06",
+    "tornillo_madera_L_07",
+    "tornillo_madera_L_08",
+    "tornillo_madera_L_09",
+    "tornillo_madera_L_10",
+    "tornillo_madera_R_01",
+    "tornillo_madera_R_02",
+    "tornillo_madera_R_03",
+    "tornillo_madera_R_04",
+    "tornillo_madera_R_05",
+    "tornillo_madera_R_06",
+    "tornillo_madera_R_07",
+    "tornillo_madera_R_08",
+    "tornillo_madera_R_09",
+    "tornillo_madera_R_10",
+    "tuerca_m8_L_extremo",
+    "tuerca_m8_L_hueco",
+    "tuerca_m8_R_extremo",
+    "tuerca_m8_R_hueco",
+    "varilla_L",
+    "varilla_R"
+   ]
+  }
+ ],
+ "botones": {
+  "L1": {
+   "frame_start": 280,
+   "frame_end": 312,
+   "material": "mat_L1",
+   "time_start_s": 11.625,
+   "time_end_s": 12.9583,
+   "actua_sobre": [
+    "flipper_L1",
+    "flipper_R2"
+   ],
+   "nodes": [
+    "boton_L1_cuerpo",
+    "boton_L1_tornillo",
+    "boton_L1_tuerca",
+    "cubo_flipper_L1",
+    "cubo_flipper_R2",
+    "flipper_L1_eje",
+    "flipper_L1_palanca_abajo",
+    "flipper_L1_palanca_arriba",
+    "flipper_R2_eje",
+    "flipper_R2_palanca_abajo",
+    "flipper_R2_palanca_arriba",
+    "goma_flipper_L1",
+    "goma_flipper_R2",
+    "hilo_L_flipper_cerca",
+    "hilo_L_flipper_lejos",
+    "piton_boton1_L",
+    "piton_liston_R",
+    "piton_marco_alto_L",
+    "piton_marco_bajo_L"
+   ],
+   "empties": [
+    "boton_L1",
+    "conj_flipper_L1",
+    "conj_flipper_R2",
+    "flipper_L1",
+    "flipper_R2"
+   ]
+  },
+  "L2": {
+   "frame_start": 322,
+   "frame_end": 354,
+   "material": "mat_L2",
+   "time_start_s": 13.375,
+   "time_end_s": 14.7083,
+   "actua_sobre": [
+    "golpeador_R"
+   ],
+   "nodes": [
+    "bloque_golpeador_R",
+    "boton_L2_cuerpo",
+    "boton_L2_tornillo",
+    "boton_L2_tuerca",
+    "cubo_golpeador_R",
+    "golpeador_R_arandela",
+    "golpeador_R_octogono",
+    "golpeador_R_placa",
+    "golpeador_R_tornillo",
+    "golpeador_R_tuerca",
+    "goma_golpeador_R",
+    "hilo_L_golpeador",
+    "perno_arco_R",
+    "piton_bloque2_R",
+    "piton_boton2_L",
+    "tornillo_madera_R_07",
+    "tornillo_madera_R_08"
+   ],
+   "empties": [
+    "boton_L2",
+    "conj_golpeador_R",
+    "golpeador_R"
+   ]
+  },
+  "L3": {
+   "frame_start": 364,
+   "frame_end": 396,
+   "material": "mat_L3",
+   "time_start_s": 15.125,
+   "time_end_s": 16.4583,
+   "actua_sobre": [
+    "elevador_R"
+   ],
+   "nodes": [
+    "boton_L3_cuerpo",
+    "boton_L3_tornillo",
+    "boton_L3_tuerca",
+    "elevador_R_arandela",
+    "elevador_R_brazo",
+    "elevador_R_octogono",
+    "elevador_R_soporte",
+    "elevador_R_soporte_01",
+    "elevador_R_soporte_02",
+    "elevador_R_soporte_03",
+    "elevador_R_tope1",
+    "elevador_R_tope2",
+    "elevador_R_tope3",
+    "elevador_R_tope4",
+    "elevador_R_tope5",
+    "elevador_R_tope6",
+    "elevador_R_tornillo",
+    "elevador_R_tuerca",
+    "hilo_L_elevador",
+    "piton_bloque1_R",
+    "piton_boton3_L",
+    "tornillo_madera_R_03",
+    "tornillo_madera_R_04",
+    "tornillo_madera_R_05",
+    "tornillo_madera_R_06"
+   ],
+   "empties": [
+    "boton_L3",
+    "conj_elevador_R",
+    "elevador_R"
+   ]
+  },
+  "R1": {
+   "frame_start": 406,
+   "frame_end": 438,
+   "material": "mat_R1",
+   "time_start_s": 16.875,
+   "time_end_s": 18.2083,
+   "actua_sobre": [
+    "flipper_R1",
+    "flipper_L2"
+   ],
+   "nodes": [
+    "boton_R1_cuerpo",
+    "boton_R1_tornillo",
+    "boton_R1_tuerca",
+    "cubo_flipper_L2",
+    "cubo_flipper_R1",
+    "flipper_L2_eje",
+    "flipper_L2_palanca_abajo",
+    "flipper_L2_palanca_arriba",
+    "flipper_R1_eje",
+    "flipper_R1_palanca_abajo",
+    "flipper_R1_palanca_arriba",
+    "goma_flipper_L2",
+    "goma_flipper_R1",
+    "hilo_R_flipper_cerca",
+    "hilo_R_flipper_lejos",
+    "piton_boton1_R",
+    "piton_liston_L",
+    "piton_marco_alto_R",
+    "piton_marco_bajo_R"
+   ],
+   "empties": [
+    "boton_R1",
+    "conj_flipper_L2",
+    "conj_flipper_R1",
+    "flipper_L2",
+    "flipper_R1"
+   ]
+  },
+  "R2": {
+   "frame_start": 448,
+   "frame_end": 480,
+   "material": "mat_R2",
+   "time_start_s": 18.625,
+   "time_end_s": 19.9583,
+   "actua_sobre": [
+    "golpeador_L"
+   ],
+   "nodes": [
+    "bloque_golpeador_L",
+    "boton_R2_cuerpo",
+    "boton_R2_tornillo",
+    "boton_R2_tuerca",
+    "cubo_golpeador_L",
+    "golpeador_L_arandela",
+    "golpeador_L_octogono",
+    "golpeador_L_placa",
+    "golpeador_L_tornillo",
+    "golpeador_L_tuerca",
+    "goma_golpeador_L",
+    "hilo_R_golpeador",
+    "perno_arco_L",
+    "piton_bloque2_L",
+    "piton_boton2_R",
+    "tornillo_madera_L_07",
+    "tornillo_madera_L_08"
+   ],
+   "empties": [
+    "boton_R2",
+    "conj_golpeador_L",
+    "golpeador_L"
+   ]
+  },
+  "R3": {
+   "frame_start": 490,
+   "frame_end": 522,
+   "material": "mat_R3",
+   "time_start_s": 20.375,
+   "time_end_s": 21.7083,
+   "actua_sobre": [
+    "elevador_L"
+   ],
+   "nodes": [
+    "boton_R3_cuerpo",
+    "boton_R3_tornillo",
+    "boton_R3_tuerca",
+    "elevador_L_arandela",
+    "elevador_L_brazo",
+    "elevador_L_octogono",
+    "elevador_L_soporte",
+    "elevador_L_soporte_01",
+    "elevador_L_soporte_02",
+    "elevador_L_soporte_03",
+    "elevador_L_tope1",
+    "elevador_L_tope2",
+    "elevador_L_tope3",
+    "elevador_L_tope4",
+    "elevador_L_tope5",
+    "elevador_L_tope6",
+    "elevador_L_tornillo",
+    "elevador_L_tuerca",
+    "hilo_R_elevador",
+    "piton_bloque1_L",
+    "piton_boton3_R",
+    "tornillo_madera_L_03",
+    "tornillo_madera_L_04",
+    "tornillo_madera_L_05",
+    "tornillo_madera_L_06"
+   ],
+   "empties": [
+    "boton_R3",
+    "conj_elevador_L",
+    "elevador_L"
+   ]
+  }
+ },
+ "juego": {
+  "eventos": {
+   "L": [
+    [
+     572,
+     "entrada"
+    ],
+    [
+     772,
+     "K1"
+    ],
+    [
+     794,
+     "K2"
+    ],
+    [
+     805,
+     "K3"
+    ],
+    [
+     823,
+     "bolsillo_R"
+    ],
+    [
+     839,
+     "elevador_R"
+    ],
+    [
+     898,
+     "podio"
+    ]
+   ],
+   "R": [
+    [
+     632,
+     "entrada"
+    ],
+    [
+     827,
+     "K1"
+    ],
+    [
+     849,
+     "K2"
+    ],
+    [
+     860,
+     "K3"
+    ],
+    [
+     879,
+     "bolsillo_L"
+    ],
+    [
+     894,
+     "elevador_L"
+    ],
+    [
+     953,
+     "podio"
+    ]
+   ]
+  },
+  "botones": {
+   "L1": [
+    [
+     200,
+     4,
+     10,
+     12
+    ],
+    [
+     222,
+     4,
+     10,
+     12
+    ]
+   ],
+   "L2": [
+    [
+     233,
+     4,
+     10,
+     12
+    ]
+   ],
+   "R1": [
+    [
+     255,
+     4,
+     10,
+     12
+    ],
+    [
+     277,
+     4,
+     10,
+     12
+    ]
+   ],
+   "L3": [
+    [
+     268,
+     4,
+     20,
+     12
+    ]
+   ],
+   "R2": [
+    [
+     288,
+     4,
+     10,
+     12
+    ]
+   ],
+   "R3": [
+    [
+     323,
+     4,
+     20,
+     12
+    ]
+   ]
+  },
+  "G0": 570
+ },
+ "tablero_solido": {
+  "color_base": [
+   0.012,
+   0.012,
+   0.015
+  ],
+  "rugosidad": 0.5,
+  "metalico": 0.0,
+  "nota": "Negro mate (laminado/impreso) con circuito de carreras impreso. Segun las fotos: cintas de curva rojo (0.85,0.10,0.07) y amarillo (0.95,0.70,0.10) con borde blanco, franjas verde oscuro (0.05,0.20,0.12) y lineas blancas finas de pista; simetrico izquierda/derecha. Stickers pequenos (TAG Heuer, FIA, Rolex, Pirelli) sobre la infraestructura negra. La grafica es reconocible pero no se genera textura: sin el archivo original no seria fiel. El panel del podio es verde con patron Rolex, banderas y logo F1 (tampoco se genera).",
+  "grafica": "circuito F1 impreso sobre negro; sin textura generada"
+ },
+ "paleta": {
+  "caja": [
+   0.022,
+   0.022,
+   0.025
+  ],
+  "piezas_impresas_negras": [
+   0.03,
+   0.03,
+   0.034
+  ],
+  "podio_marco": [
+   0.045,
+   0.045,
+   0.05
+  ],
+  "azul_lado_L": [
+   0.03,
+   0.18,
+   0.82
+  ],
+  "rojo_lado_R": [
+   0.92,
+   0.1,
+   0.05
+  ],
+  "logo_F1_caja": [
+   0.95,
+   0.27,
+   0.17
+  ],
+  "metal": [
+   0.72,
+   0.72,
+   0.74
+  ],
+  "hilo": [
+   0.012,
+   0.012,
+   0.014
+  ],
+  "goma": [
+   0.55,
+   0.3,
+   0.12
+  ],
+  "pelota": [
+   0.92,
+   0.92,
+   0.96
+  ],
+  "tablero_acrilico_translucido": [
+   0.35,
+   0.6,
+   0.78,
+   0.45
+  ],
+  "panel_podio_verde_foto": [
+   0.03,
+   0.22,
+   0.1
+  ]
+ },
+ "markers": [
+  {
+   "name": "armado_inicio",
+   "frame": 1,
+   "time_s": 0.0
+  },
+  {
+   "name": "tabla_lista",
+   "frame": 30,
+   "time_s": 1.2083
+  },
+  {
+   "name": "arriba_caja_inicio",
+   "frame": 30,
+   "time_s": 1.2083
+  },
+  {
+   "name": "arriba_caja_fin",
+   "frame": 66,
+   "time_s": 2.7083
+  },
+  {
+   "name": "arriba_moviles_inicio",
+   "frame": 78,
+   "time_s": 3.2083
+  },
+  {
+   "name": "arriba_moviles_fin",
+   "frame": 114,
+   "time_s": 4.7083
+  },
+  {
+   "name": "arriba_infra_inicio",
+   "frame": 126,
+   "time_s": 5.2083
+  },
+  {
+   "name": "arriba_infra_fin",
+   "frame": 162,
+   "time_s": 6.7083
+  },
+  {
+   "name": "abajo_bloque_inicio",
+   "frame": 176,
+   "time_s": 7.2917
+  },
+  {
+   "name": "abajo_bloque_fin",
+   "frame": 236,
+   "time_s": 9.7917
+  },
+  {
+   "name": "arriba_inicio",
+   "frame": 30,
+   "time_s": 1.2083
+  },
+  {
+   "name": "arriba_fin",
+   "frame": 162,
+   "time_s": 6.7083
+  },
+  {
+   "name": "abajo_inicio",
+   "frame": 176,
+   "time_s": 7.2917
+  },
+  {
+   "name": "abajo_fin",
+   "frame": 236,
+   "time_s": 9.7917
+  },
+  {
+   "name": "armado_fin",
+   "frame": 250,
+   "time_s": 10.375
+  },
+  {
+   "name": "funcionamiento_inicio",
+   "frame": 274,
+   "time_s": 11.375
+  },
+  {
+   "name": "boton_L1_apretar",
+   "frame": 280,
+   "time_s": 11.625
+  },
+  {
+   "name": "boton_L2_apretar",
+   "frame": 322,
+   "time_s": 13.375
+  },
+  {
+   "name": "boton_L3_apretar",
+   "frame": 364,
+   "time_s": 15.125
+  },
+  {
+   "name": "boton_R1_apretar",
+   "frame": 406,
+   "time_s": 16.875
+  },
+  {
+   "name": "boton_R2_apretar",
+   "frame": 448,
+   "time_s": 18.625
+  },
+  {
+   "name": "boton_R3_apretar",
+   "frame": 490,
+   "time_s": 20.375
+  },
+  {
+   "name": "funcionamiento_fin",
+   "frame": 546,
+   "time_s": 22.7083
+  },
+  {
+   "name": "juego_inicio",
+   "frame": 570,
+   "time_s": 23.7083
+  },
+  {
+   "name": "juego_boton_L1_1",
+   "frame": 770,
+   "time_s": 32.0417
+  },
+  {
+   "name": "juego_boton_L1_2",
+   "frame": 792,
+   "time_s": 32.9583
+  },
+  {
+   "name": "juego_boton_L2_1",
+   "frame": 803,
+   "time_s": 33.4167
+  },
+  {
+   "name": "juego_boton_R1_1",
+   "frame": 825,
+   "time_s": 34.3333
+  },
+  {
+   "name": "juego_boton_R1_2",
+   "frame": 847,
+   "time_s": 35.25
+  },
+  {
+   "name": "juego_boton_L3_1",
+   "frame": 838,
+   "time_s": 34.875
+  },
+  {
+   "name": "juego_boton_R2_1",
+   "frame": 858,
+   "time_s": 35.7083
+  },
+  {
+   "name": "juego_boton_R3_1",
+   "frame": 893,
+   "time_s": 37.1667
+  },
+  {
+   "name": "entrada_inicio",
+   "frame": 572,
+   "time_s": 23.7917
+  },
+  {
+   "name": "entrada_fin",
+   "frame": 615,
+   "time_s": 25.5833
+  },
+  {
+   "name": "juego_fin",
+   "frame": 1050,
+   "time_s": 43.7083
+  }
+ ],
+ "decoracion": {
+  "decals": {
+   "decal_tabla": {
+    "anfitrion": "tablero",
+    "alfa": false,
+    "textura": "tabla_vinilo.jpg",
+    "triangulos": 383,
+    "nota": "cara de juego de la tabla (383 de 1504 triangulos); UV = bbox XY de la tabla"
+   },
+   "decal_podio_fondo": {
+    "anfitrion": "podio",
+    "alfa": false,
+    "textura": "podio_fondo.jpg",
+    "triangulos": 134,
+    "nota": "panel del arco (134 triangulos, 0.196 x 0.150 m); cubre por altura: recorta 11% del ancho de la imagen"
+   },
+   "decal_podio_circulos": {
+    "anfitrion": "podio",
+    "alfa": true,
+    "textura": "podio_circulos.png",
+    "triangulos": 2,
+    "nota": "piso del recinto del podio, 0,4 mm sobre la tabla (0,2 mm sobre el vinilo)"
+   },
+   "decal_f1": {
+    "anfitrion": "caja",
+    "alfa": true,
+    "textura": "logo_f1.png",
+    "triangulos": 392,
+    "nota": "cara exterior de la pared del jugador (-Y), algo a la derecha del centro"
+   },
+   "decal_brumbrum": {
+    "anfitrion": "caja",
+    "alfa": true,
+    "textura": "brumbrum_apilado_contorno_blanco.png",
+    "triangulos": 432,
+    "nota": "cara exterior de la pared del podio (+Y), arriba"
+   },
+   "decal_creditos": {
+    "anfitrion": "caja",
+    "alfa": true,
+    "textura": "creditos_contorno_blanco.png",
+    "triangulos": 144,
+    "nota": "cara exterior de la pared del podio (+Y), debajo del logo"
+   },
+   "decal_pirelli_L": {
+    "anfitrion": "riel_L",
+    "alfa": true,
+    "textura": "pirelli.png",
+    "triangulos": 128,
+    "nota": "rampa interior de la grada, normal (0.97, -0.01, 0.24), 0 vertices sin impacto"
+   },
+   "decal_pirelli_R": {
+    "anfitrion": "riel_R",
+    "alfa": true,
+    "textura": "pirelli.png",
+    "triangulos": 128,
+    "nota": "rampa interior de la grada, normal (-0.97, -0.01, 0.24), 0 vertices sin impacto"
+   }
+  },
+  "texturas": {
+   "tabla": {
+    "archivo": "tabla_vinilo.jpg",
+    "px": [
+     2048,
+     2048
+    ],
+    "kb": 471.5,
+    "alfa": false
+   },
+   "podio_fondo": {
+    "archivo": "podio_fondo.jpg",
+    "px": [
+     1024,
+     699
+    ],
+    "kb": 105.4,
+    "alfa": false
+   },
+   "podio_circulos": {
+    "archivo": "podio_circulos.png",
+    "px": [
+     1024,
+     439
+    ],
+    "kb": 423.1,
+    "alfa": true
+   },
+   "f1": {
+    "archivo": "logo_f1.png",
+    "px": [
+     1024,
+     276
+    ],
+    "kb": 17.5,
+    "alfa": true
+   },
+   "brumbrum": {
+    "archivo": "brumbrum_apilado_contorno_blanco.png",
+    "px": [
+     854,
+     337
+    ],
+    "kb": 13.1,
+    "alfa": true
+   },
+   "creditos": {
+    "archivo": "creditos_contorno_blanco.png",
+    "px": [
+     824,
+     120
+    ],
+    "kb": 8.6,
+    "alfa": true
+   },
+   "pirelli": {
+    "archivo": "pirelli.png",
+    "px": [
+     1024,
+     272
+    ],
+    "kb": 28.3,
+    "alfa": true
+   }
+  },
+  "separacion_mm": 0.2
+ }
+}

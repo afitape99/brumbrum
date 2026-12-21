@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brum Brum</title>
+<meta name="description" content="Brum Brum: armado y funcionamiento en 3D, guiados con el scroll.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-box">
+    <p class="loader-title">Brum Brum</p>
+    <div class="bar"><div id="loader-bar"></div></div>
+    <p id="loader-text">Cargando</p>
+  </div>
+</div>
+<div id="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+<div id="stage">
+  <canvas id="gl" aria-label="Modelo 3D del Brum Brum, animado con el desplazamiento de la página" role="img"></canvas>
+  <button id="skip" class="bob" type="button" title="Ir directo al final (modo explorar)">Saltar al final<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l7 6-7 6M15 6v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <p id="tip" role="status" aria-live="polite"></p>
+  <button id="exit" type="button" hidden aria-label="Volver al recorrido" title="Volver al recorrido"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="zoom" role="group" aria-label="Zoom">
+    <button id="zoom-in" type="button" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button id="zoom-out" type="button" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="hud" aria-hidden="true"></div>
+  <p id="error" hidden></p>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

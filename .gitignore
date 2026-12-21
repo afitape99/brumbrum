@@ -1,0 +1,7 @@
+# solo se publica el visor (GitHub Pages); lo de trabajo queda local
+NOTAS.md
+herramientas/
+serve.mjs
+INICIAR_VISOR.bat
+.claude_launch/
+.claude/
