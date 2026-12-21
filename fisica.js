@@ -263,8 +263,8 @@ export function enCuna(m, b, tq = 0.25, vmax = 0) {
 // (0..1), subida y mantenido (cuadros) y demora del golpecito; rG/dG/sG: la medialuna golpea al vuelo cuando la pelota
 // entra a rG de la cuna, con demora dG y subida sG (cuadros).
 export const LADOS_JUEGO = {
-  L: { v: 0.12, s1: 1.6, a1: 0.6, d1: 0.13, f2: 0.03, a2: 0.35, s2: 1.5, m2: 2, d2: 0, rG: 0.09, dG: 0.05, sG: 2 },
-  R: { v: 0.16, s1: 1.6, a1: 0.6, d1: 0, f2: 0.03, a2: 0.35, s2: 1.5, m2: 2, d2: 0, rG: 0.09, dG: 0.05, sG: 2 },
+  L: { v: 0.12, s1: 1.6, a1: 0.6, d1: 0.13, f2: -0.01, a2: 0.6, s2: 1, m2: 4, d2: 0.13, rG: 0.07, dG: 0, sG: 2 },
+  R: { v: 0.16, s1: 1.6, a1: 0.6, d1: 0, f2: -0.01, a2: 0.8, s2: 1.5, m2: 4, d2: 0.16, rG: 0.07, dG: 0, sG: 2 },
 };
 export function guionJuego(D, o = {}) {
   const esperaR = o.esperaR ?? 0, lados = { L: { ...LADOS_JUEGO.L, ...(o.L || {}) }, R: { ...LADOS_JUEGO.R, ...(o.R || {}) } };
