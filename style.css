@@ -10,11 +10,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; } /* sin
 #exit[hidden] { display: none; }
 #gl { transition: opacity .25s; }
 #gl.fade { opacity: 0; }
-#skip { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5; height: 40px; box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: opacity .3s, background .15s; padding: 0 12px 0 14px; border-radius: 18px; border: 1px solid rgba(0,0,0,.15); background: rgba(250,249,246,.85); color: var(--ink); font: 500 13px/1 inherit; font-family: inherit; display: flex; align-items: center; gap: 6px; cursor: pointer; touch-action: manipulation; }
-#skip:hover { background: #fff; }
-#skip:active { transform: translateX(-50%) scale(.96); }
-#skip.off { opacity: 0; pointer-events: none; }
-#skip.bob svg { animation: bob 1.8s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateX(3px); } }
 #exit { position: absolute; z-index: 5; padding: 0; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); background: rgba(250,249,246,.85); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
 #exit:hover { background: #fff; }
@@ -30,7 +25,7 @@ body.debug #hud { display: block; }
 .bar { height: 4px; background: rgba(0,0,0,.12); border-radius: 2px; overflow: hidden; }
 #loader-bar { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
 #loader-text { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
-@media (prefers-reduced-motion: reduce) { #loader, #loader-bar, #gl, #skip.bob svg { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { #loader, #loader-bar, #gl, #next svg { transition: none; animation: none; } }
 #error[hidden] { display: none; } /* el display:grid de #error pisaba [hidden] y tapaba el canvas: bloqueaba mouse y toques */
 #zoom { position: absolute; right: 16px; bottom: 16px; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
 #zoom button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); background: rgba(250,249,246,.88); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: background .15s; touch-action: manipulation; }
@@ -44,3 +39,12 @@ body.debug #hud { display: block; }
 #tip.off { opacity: 0 !important; }
 @media (max-width: 520px) { #tip { font-size: 13px; max-width: calc(100% - 32px); bottom: 70px; } }
 @media (prefers-reduced-motion: reduce) { #tip { transition: none; } }
+
+/* flechita del principio: indica que hay que scrollear (o hacer click) para empezar; se va cuando arranca */
+#next { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 5; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); background: rgba(250,249,246,.85); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; transition: opacity .4s, background .15s; }
+#next:hover { background: #fff; }
+#next:active { transform: translateX(-50%) scale(.94); }
+#next.off { opacity: 0; pointer-events: none; }
+#next svg { animation: baja 1.6s ease-in-out infinite; }
+@keyframes baja { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { #next svg { animation: none; } }

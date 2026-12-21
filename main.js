@@ -76,7 +76,7 @@ window.__bb = state; state.renderer = renderer; state.scene = scene; state.camer
 
 // ---------- recorrido: armado con el scroll, despues automatico ----------
 // El primer gesto hacia abajo (rueda, trackpad, swipe, flechas / AvPag / espacio) arranca el recorrido y sigue SOLO hasta el
-// final (armado, vista del juego, juego) y entra a explorar; mientras corre, el scroll no hace nada. Boton "Saltar al final": directo a explorar. En explorar la rueda / los dos dedos
+// final (armado, vista del juego, juego) y entra a explorar; mientras corre, el scroll no hace nada. Al principio, una flechita abajo indica que hay que scrollear (hacer click en ella tambien arranca). En explorar la rueda / los dos dedos
 // del trackpad giran la vista; el boton de arriba a la derecha (o flecha arriba) vuelve al principio.
 let STOPS = []; // [cuadro, segundos para llegar desde el anterior]: el ritmo de cada tramo
 let STOP_T = []; // segundo del recorrido en que se pasa por cada cuadro de STOPS
@@ -194,7 +194,7 @@ addEventListener('keydown', (ev) => {
   if (scrub(dir * ARMADO_PX / 7)) ev.preventDefault();
 });
 $('exit').addEventListener('click', backToStart);
-$('skip').addEventListener('click', skipToEnd);
+$('next').addEventListener('click', () => scrub(1)); // la flechita del principio: lo mismo que el primer scroll
 // cartel del final: indica que los botones se pueden tocar. Queda hasta que se hace clic en un boton.
 const tipEl = $('tip');
 let tipDone = false;
@@ -836,7 +836,7 @@ function fitCamera(o, frame) {
 }
 
 // ---------- bucle ----------
-const progFill = $('progress-fill'), skipBtn = $('skip'), hud = $('hud'), exitBtn = $('exit');
+const progFill = $('progress-fill'), nextBtn = $('next'), hud = $('hud'), exitBtn = $('exit');
 let lastNow = performance.now(), fpsN = 0, fpsWin = performance.now();
 const tmp = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
 const _v = new THREE.Vector3(), _q = [0, 0, 0, 0], _q2 = [0, 0, 0, 0];
@@ -977,8 +977,7 @@ function tick(now) {
   renderer.render(scene, camera);
 
   progFill.style.width = (guideProgress() * 100).toFixed(2) + '%';
-  skipBtn.classList.toggle('off', state.explore || !state.loaded);
-  skipBtn.classList.toggle('bob', !guide.playing && guide.tau === 0);
+  nextBtn.classList.toggle('off', !state.loaded || guide.playing || guide.explore || !!guide.skip || state.debugFrame != null);
   exitBtn.hidden = !state.explore;
   tipEl.classList.toggle('on', state.explore && !tipDone && !state.macroId);
   if (document.body.classList.contains('debug')) hud.textContent = 'cuadro ' + Math.round(frame) + ' / ' + FRAME_MAX + (state.explore ? ' explorar' : ' ' + guide.tau.toFixed(1) + ' / ' + totalT().toFixed(1) + ' s' + (guide.playing ? '' : ' (quieto)')) + (activeId ? ' ' + activeId : '');
