@@ -264,7 +264,8 @@ export function enCuna(m, b, tq = 0.25, vmax = 0) {
 // pasa sobre el centro de la cuna (xG/yG), con demora dG y subida sG (cuadros).
 export const LADOS_JUEGO = {
   L: { v: 0.12, s1: 1.6, a1: 0.6, d1: 0.13, f2: -0.01, a2: 0.6, s2: 1, m2: 4, d2: 0.13, rG: 0.07, dG: 0, sG: 2 },
-  R: { v: 0.16, s1: 1.6, a1: 0.6, d1: 0, f2: -0.01, a2: 0.7, s2: 2, m2: 4, d2: 0.13, xG: 0.005, yG: 0.03, dG: 0.02, sG: 2 }, // la azul es su espejo (generar_recorrido)
+  // el primer flipper la tira baja: pasa por DEBAJO de la medialuna del otro color, pegada a la rampa inferior
+  R: { v: 0.36, s1: 1.6, a1: 1, d1: 0.08, f2: -0.01, a2: 0.68, s2: 1.5, m2: 4, d2: 0.02, xG: 0.005, yG: 0.03, dG: 0, sG: 2 }, // la azul es su espejo (generar_recorrido)
 };
 export function guionJuego(D, o = {}) {
   const esperaR = o.esperaR ?? 0, lados = { L: { ...LADOS_JUEGO.L, ...(o.L || {}) }, R: { ...LADOS_JUEGO.R, ...(o.R || {}) } };
@@ -300,6 +301,12 @@ export function guionJuego(D, o = {}) {
   };
 }
 
+// tiro del flipper en explorar (mismos nombres que LADOS_JUEGO): aca la pelota tiene que quedarse en la cuna de la medialuna
+const TIRO_EXPLORAR = {
+  L: { v: 0.36, s1: 1.6, a1: 0.85, d1: 0.06, f2: -0.01, a2: 0.86, s2: 1, m2: 4, d2: 0.09 },
+  R: { v: 0.36, s1: 1.6, a1: 0.75, d1: 0.07, f2: -0.025, a2: 0.52, s2: 1, m2: 4, d2: 0.13 },
+};
+
 // Modo explorar: de donde llega la pelota para cada boton y cuando acciona el mecanismo.
 // flipper: sale de la canaleta, cae sobre el bate y el golpe la cruza a la medialuna del mismo color; medialuna: baja rodando desde arriba hasta la cuna;
 // elevador: sube rodando desde abajo (como si la hubiera golpeado la medialuna) y el elevador acciona cuando entra a la abertura.
@@ -320,11 +327,13 @@ export function escenaBoton(D, id, o = {}) {
       reusar: (b) => enCuna(m, b, 0.05, 0.06), listo: (b) => enCuna(m, b, 0.12, 0.05), demora: 0.05, sube: 4 / 24,
     };
   }
-  const s = m.piv[0] < 0 ? -1 : 1;
+  // mismo tiro que en el juego: pasa por debajo de la medialuna contraria y el segundo flipper (mismo boton) la remata
+  const s = m.piv[0] < 0 ? -1 : 1, c = o.tiro || TIRO_EXPLORAR[s < 0 ? 'L' : 'R'], m2 = D.mech.find((q) => q.btn === id && q.name.endsWith('2'));
   return {
-    tipo: 'flipper', m, arranque: () => bolaCerca(D, id, () => nuevaBola(s * 0.2366, o.yF ?? 0.09987837757566825, 0, -(o.vF ?? 0.2832353231143673)), (b) => zonaFlipper(m, b)), // como si viniera de la canaleta, ya sobre el bate
+    tipo: 'flipper', m, arranque: () => bolaCerca(D, id, () => nuevaBola(s * 0.2383, 0.36, 0, -c.v, 'entra'), (b) => zonaFlipper(m, b)), // viene de la canaleta, ya sobre el bate
     reusar: (b) => zonaFlipper(m, b) || (b && b.mode === 'mesa' && (b.tq || 0) > 0.1 && distMech(null, m, b.x, b.y) < D.R + 0.002),
-    listo: (b) => zonaFlipper(m, b), demora: o.dF ?? 0.10, sube: 4 / 24,
+    listo: (b) => zonaFlipper(m, b), demora: c.d1, sube: c.s1 / 24, amp: c.a1, mantiene: 6 / 24, baja: 8 / 24,
+    remate: { listo: (b) => b && b.mode === 'mesa' && s * b.vx < 0 && Math.hypot(b.x - m2.piv[0], b.y - m2.piv[1]) < m2.L + c.f2, demora: c.d2, sube: c.s2 / 24, amp: c.a2, mantiene: c.m2 / 24, baja: 8 / 24 },
   };
 }
 
@@ -342,14 +351,14 @@ function bolaCerca(D, clave, nueva, listo) {
 
 // ---------- modo explorar: una pelota, pasos fijos de 1/600 s (el resultado no depende de los cuadros por segundo) ----------
 export class Explorador {
-  constructor(D, opciones = {}) { this.D = D; this.o = opciones; this.b = null; this.t = 0; this.acc = 0; this.pulsos = []; this.pend = null; this.cambio = 0; }
+  constructor(D, opciones = {}) { this.D = D; this.o = opciones; this.b = null; this.t = 0; this.acc = 0; this.pulsos = []; this.pend = null; this.remate = null; this.hasta = 0; this.cambio = 0; }
   presion(id, t = this.t) {
     let p = 0;
     for (const q of this.pulsos) {
       if (q.id !== id) continue; const u = t - q.t0; if (u <= 0) continue;
       let v = Math.min(1, u / q.sube);
       if (q.tRel != null && t > q.tRel) v = Math.min(v, Math.max(0, 1 - (t - q.tRel) / q.baja));
-      p = Math.max(p, v);
+      p = Math.max(p, v * (q.amp ?? 1));
     }
     return p;
   }
@@ -357,13 +366,13 @@ export class Explorador {
   // empieza la escena de un boton: si la pelota ya esta en el radio de accion se usa esa; si no, llega una nueva desde afuera
   pedir(id, auto = false) {
     const E = escenaBoton(this.D, id, this.o);
-    this.soltarTodo();
+    this.soltarTodo(); this.remate = null; this.hasta = 0;
     if (!E.reusar(this.b)) { this.b = E.arranque(); this.cambio++; }
     this.pend = { id, E, auto };
   }
-  cancelar() { this.pend = null; this.soltarTodo(); }
+  cancelar() { this.pend = null; this.remate = null; this.soltarTodo(); }
   soltarTodo() { for (const q of this.pulsos) if (q.tRel == null) q.tRel = Math.max(this.t, q.t0 + q.sube + q.minimo); }
-  activo() { return this.pulsos.some((q) => this.presion(q.id) > 0 || q.t0 > this.t || q.tRel == null); }
+  activo() { return this.t < this.hasta || this.pulsos.some((q) => this.presion(q.id) > 0 || q.t0 > this.t || q.tRel == null); }
   avanzar(dt) {
     const h = 1 / 600; this.acc += dt;
     let n = 0;
@@ -373,6 +382,11 @@ export class Explorador {
         const { id, E, auto } = this.pend; this.pend = null;
         const t0 = this.t + E.demora;
         this.pulsos.push({ id, t0, sube: E.sube, baja: 0.35, minimo: 0.3, tRel: auto ? t0 + E.sube + 0.6 : null });
+        if (E.remate) { Object.assign(this.pulsos[this.pulsos.length - 1], { amp: E.amp, baja: E.baja, tRel: t0 + E.sube + E.mantiene }); this.remate = { id, ...E.remate }; }
+      }
+      if (this.remate && this.remate.listo(this.b)) {
+        const q = this.remate, t0 = this.t + q.demora; this.remate = null; this.hasta = t0 + 1.3; // tiempo para ver caer la pelota antes de repetir
+        this.pulsos.push({ id: q.id, t0, sube: q.sube, amp: q.amp, baja: q.baja, minimo: 0, tRel: t0 + q.sube + q.mantiene });
       }
       if (this.b) { const pA = this.presiones(this.t), pB = this.presiones(this.t + h); paso(this.D, this.b, h, pA, pB); }
       this.t += h;

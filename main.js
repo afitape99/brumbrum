@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { crearPista, Explorador } from './fisica.js';
 
 const params = new URLSearchParams(location.search);
-const WANT_SHADOWS = params.get('sombras') === '1';
+const WANT_SHADOWS = params.get('sombras') !== '0';
 if (params.get('debug') === '1') document.body.classList.add('debug');
 const MODEL_URL = params.get('modelo') || './assets/brumbrum.glb';
 const FALLBACK_URL = './assets/brumbrum_sin_draco.glb';
@@ -29,26 +29,66 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('gl'), stageEl = $('stage');
 
 // ---------- renderer / escena ----------
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.setClearColor(0xe6e5e0, 1);
-if (WANT_SHADOWS) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+renderer.toneMappingExposure = 0.95;
+renderer.setClearColor(0x000000, 0); // el fondo es el degradado de #stage (style.css)
+if (WANT_SHADOWS) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; }
 
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8a82, 0.9));
-const key = new THREE.DirectionalLight(0xffffff, 2.2);
-key.position.set(1.2, 2.2, 1.0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8a82, 0.35));
+const key = new THREE.DirectionalLight(0xfff4e6, 2.9);
+key.position.set(-1.1, 2.4, 0.9);
 scene.add(key);
-const fill = new THREE.DirectionalLight(0xdfe8ff, 1.0);
-fill.position.set(-1.5, -1.2, 1.2);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
+fill.position.set(1.5, -1.2, 1.2);
 scene.add(fill);
+const rim = new THREE.DirectionalLight(0xcfe0ff, 1.1); // contraluz frio: despega los bordes negros del fondo
+rim.position.set(1.4, 1.0, -1.8);
+scene.add(rim);
 if (WANT_SHADOWS) {
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: 0.1, far: 6 });
+  key.shadow.radius = 4; key.shadow.normalBias = 0.0015; key.shadow.bias = -0.0004;
+}
+
+// ---------- piso: sombra proyectada + sombra de contacto difusa (solo se ven desde arriba) ----------
+const piso = new THREE.Group(); piso.visible = false; scene.add(piso);
+const pisoSombra = new THREE.Mesh(new THREE.PlaneGeometry(8, 8).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x1a1612, opacity: 0.24, depthWrite: false }));
+pisoSombra.receiveShadow = true; pisoSombra.renderOrder = -2; piso.add(pisoSombra);
+let pisoContacto = null, pisoY = 0;
+function setupPiso(box) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), im = g.createImageData(256, 256);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { // rectangulo de bordes muy difusos
+    const e = (v) => { const t = Math.min(1, (1 - Math.abs(v / 127.5 - 1)) / 0.55); return t * t * (3 - 2 * t); };
+    const i = (y * 256 + x) * 4; im.data[i] = 26; im.data[i + 1] = 22; im.data[i + 2] = 18; im.data[i + 3] = 255 * e(x) * e(y);
+  }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = box.getSize(new THREE.Vector3()), m = box.getCenter(new THREE.Vector3());
+  pisoContacto = new THREE.Mesh(new THREE.PlaneGeometry(s.x * 1.5, s.z * 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
+  pisoContacto.position.set(m.x, 0.0005, m.z); pisoContacto.renderOrder = -1; piso.add(pisoContacto);
+  pisoY = box.min.y - 0.002; piso.visible = true;
+}
+function updatePiso(frame) { // baja con la pila explotada y sube cuando se junta
+  if (!pisoContacto) return;
+  const d = frame < F_ARMADO_FIN ? explodeOffset('abajo_bloque', frame) : 0;
+  piso.position.y = pisoY + d;
+  const f = state.macroId ? 0.35 : 1, k = 1 + d / 0.3;
+  pisoContacto.material.opacity = 0.5 * k * f; pisoSombra.material.opacity = 0.24 * f;
+}
+// si el equipo no llega, se baja la resolucion y despues se apagan las sombras (por debajo de 5 fps la pestana esta en segundo plano)
+let lento = 0, calidad = 0;
+function cuidarFps() {
+  if (document.hidden || state.fps < 5 || state.fps >= 28) { lento = 0; return; }
+  if (++lento < 3 || calidad > 1) return;
+  lento = 0; calidad++;
+  if (calidad === 1) { renderer.setPixelRatio(1); resize(); } else key.castShadow = false;
 }
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 30);
@@ -219,7 +259,7 @@ function orbToPos(o, out) {
 // automatico con cajas fijas por tramo (no cambia cuadro a cuadro), asi que entre esos movimientos no se mueve nada.
 const POSE_ARMADO = orb(24, 46, 1, 0, -0.03, 0);
 const AZ_JUEGO = 14, POSE_AZUL = orb(AZ_JUEGO, 64, 1, 0, -0.03, 0), POSE_ROJA = orb(-AZ_JUEGO, 64, 1, 0, -0.03, 0);
-const CAMBIO_LADO = 60; // cuadros que tarda en cambiar de lado
+const CAMBIO_LADO = 50; // cuadros que tarda en cambiar de lado
 const CAM_KEYS_SRC = [[1, POSE_ARMADO], [F_ARMADO_FIN, POSE_ARMADO]];
 let camKeys = [];
 function buildCamKeys(m) {
@@ -284,6 +324,12 @@ function setupFx(model, markers) {
     o.material = m;
     m.envMapIntensity = 1;
     if (o.name === 'recogedor') { m.color.set('#29292c'); if (m.roughness !== undefined) m.roughness = 0.6; } // asoma afuera de la caja, abajo del logo: negro como la caja
+    // colores del juego real (fotos): azul y rojo saturados, negros profundos
+    if (/^mat_L\d/.test(m.name)) { m.color.set('#0d49d8'); m.roughness = 0.38; }
+    else if (/^mat_R\d/.test(m.name)) { m.color.set('#d20a1c'); m.roughness = 0.38; }
+    else if (m.name === 'caja_negra') { m.color.set('#1c1c1f'); m.roughness = 0.58; }
+    else if (m.name === 'plastico_negro') { m.color.set('#242427'); m.roughness = 0.5; }
+    else if (m.name === 'metal') m.roughness = 0.26;
     const isAcrylic = m.name === 'acrilico';
     if (isAcrylic) { m.side = THREE.FrontSide; m.depthWrite = false; o.renderOrder = 10; m.color.setRGB(0.22, 0.5, 0.72); m.opacity = 0.55; } // sin bordes ni caras traseras: se ve como UNA placa
     const isDecal = /^decal_/.test(o.name); // stickers y vinilos: planos finos pegados a una pieza
@@ -318,6 +364,7 @@ function applyFx(r) {
   const faded = r.g > 0.01 || r.d > 0.01;
   const transparent = base.transparent || op < 0.999;
   if (mat.transparent !== transparent) { mat.transparent = transparent; mat.needsUpdate = true; }
+  if (WANT_SHADOWS) r.mesh.castShadow = !r.isDecal && !/^(metal|hilo)$/.test(mat.name) && op > 0.6; // lo translucido y lo fantasma no hacen sombra
   mat.depthWrite = (base.depthWrite || sol > 0.5) && !faded;
   mat.color.copy(base.color);
   if (dark > 0) mat.color.lerp(TABLE_SOLID, dark);
@@ -383,11 +430,14 @@ function measurePress() { for (const id of BTN_IDS) state.press[id] = Math.min(1
 
 // ---------- armado: vista explotada (todo esta siempre, separado en altura, y se junta con el scroll) ----------
 // desde arriba: infraestructura, mecanismos de arriba, tabla (centro), mecanismos de abajo, caja contenedora.
-const EXPLODE = { arriba_infra: 0.42, arriba_moviles: 0.2, tabla: 0, abajo_bloque: -0.22 };
-const STAGES = { arriba_moviles: [30, 95], arriba_infra: [70, 140], abajo_bloque: [125, 195], tabla: [0, 1] };
+const EXPLODE = { arriba_infra: 0.42, arriba_moviles: 0.2, tabla: 0, abajo_bloque: -0.22, lateral: 0 };
+const STAGES = { arriba_moviles: [30, 95], arriba_infra: [70, 140], abajo_bloque: [125, 195], tabla: [0, 1], lateral: [0, 1] };
+// la canaleta blanca y la bandejita negra (con los dos tacos que la sostienen) no estan al principio: entran juntas deslizandose
+// desde el costado derecho justo antes que las paredes de la caja, ya a su altura final
+const LATERALES = ['canaleta', 'recogedor', 'liston_L3', 'liston_R3'], LATERAL = [146, 180], LATERAL_DESLIZ = 0.4;
 // la CAJA no esta al principio: al final del armado entra pared por pared, cada una deslizandose desde su costado
 // (el piso, si tiene, sube desde abajo). [lado, cuadro en que aparece, cuadro en que llega]. El frente (logo de F1) es el ultimo.
-const CAJA_PAREDES = [['piso', 168, 196], ['-z', 180, 206], ['-x', 190, 216], ['+x', 200, 226], ['+z', 212, 244]];
+const CAJA_PAREDES = [['piso', 180, 196], ['-z', 180, 206], ['-x', 190, 216], ['+x', 200, 226], ['+z', 212, 244]];
 const CAJA_DESLIZ = 0.32; // metros desde donde entra cada pared
 const cajaPartes = [];
 const explodeNodes = [];
@@ -396,13 +446,14 @@ function setupExplode(model, markers) {
   // desplazamiento de cada pared de la caja en el espacio de la caja, con la caja en reposo (la animacion le cambia la escala)
   for (const p of cajaPartes) { const c = p.o.parent, p0 = c.getWorldPosition(new THREE.Vector3()); p.dir.copy(c.worldToLocal(p0.clone().add(p.W))).sub(c.worldToLocal(p0.clone())); }
   const groupOf = new Map();
-  for (const c of markers.conjuntos) if (c.name in EXPLODE) for (const n of c.nodes) groupOf.set(n, c.name);
+  for (const c of markers.conjuntos) if (c.name in EXPLODE) for (const n of c.nodes) groupOf.set(n, LATERALES.includes(n) ? 'lateral' : c.name);
   for (const [n, g] of groupOf) {
     const o = model.getObjectByName(n); if (!o || !o.parent) continue;
     let anc = null; for (let p = o.parent; p; p = p.parent) if (groupOf.has(p.name)) { anc = groupOf.get(p.name); break; }
     const wp = o.getWorldPosition(new THREE.Vector3());
     const a = o.parent.worldToLocal(wp.clone()), b = o.parent.worldToLocal(wp.clone().add(new THREE.Vector3(0, 1, 0)));
-    explodeNodes.push({ o, g, anc, base: o.position.clone(), dir: b.sub(a) });
+    const lado = g === 'lateral' ? o.parent.worldToLocal(wp.clone().add(new THREE.Vector3(LATERAL_DESLIZ, 0, 0))).sub(a) : null;
+    explodeNodes.push({ o, g, anc, base: o.position.clone(), dir: b.sub(a), lado });
   }
 }
 let tablaBorde = null;
@@ -472,6 +523,7 @@ function applyExplode(frame) {
   for (const e of explodeNodes) {
     const d = explodeOffset(e.g, frame) - (e.anc ? explodeOffset(e.anc, frame) : 0);
     e.o.position.copy(e.base).addScaledVector(e.dir, d);
+    if (e.lado) { const on = frame >= LATERAL[0]; e.o.visible = on; if (on) e.o.position.addScaledVector(e.lado, 1 - smooth01((frame - LATERAL[0]) / (LATERAL[1] - LATERAL[0]))); }
   }
 }
 
@@ -793,46 +845,75 @@ load(MODEL_URL, false);
 // Cajas del modelo medidas al cargar en varios cuadros del armado (la pila explotada es mas alta) y armado. En cada cuadro
 // del recorrido la camara se aleja lo justo para que entren la caja del modelo y las pelotas visibles, con margen para la
 // barra de arriba y los botones de abajo. Nunca acerca: solo corrige si algo quedaria cortado.
-const BOX_FRAMES = [1, 30, 70, 105, 140, 175, 210, 242, F_ARMADO_FIN];
-let boxes = null;
+const BOX_FRAMES = [1, 30, 70, 105, 140, 146, 175, 210, 242, F_ARMADO_FIN];
 function measureBoxes(model) {
-  boxes = BOX_FRAMES.map((f) => { applyPose(F_ARMADO_FIN); applyExplode(f); model.updateMatrixWorld(true); return new THREE.Box3().setFromObject(model); });
+  const nube = [], fin = [], c = new THREE.Vector3();
+  for (const f of BOX_FRAMES) {
+    applyPose(F_ARMADO_FIN); applyExplode(f); model.updateMatrixWorld(true);
+    for (const r of fx) {
+      const g = r.mesh.geometry; if (r.isBall || !g.attributes.position.count) continue;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const b = g.boundingBox;
+      for (let i = 0; i < 8; i++) { c.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(r.mesh.matrixWorld); nube.push(c.clone()); if (f === F_ARMADO_FIN) fin.push(c.clone()); }
+    }
+  }
+  nubeArmado = extremos(nube); nubeJuego = fin;
+  setupPiso(new THREE.Box3().setFromPoints(fin));
   applyExplode(F_ARMADO_FIN); model.updateMatrixWorld(true);
 }
-const _box = new THREE.Box3(), _pts = Array.from({ length: 10 }, () => new THREE.Vector3());
+// puntos mas salidos de una nube en 400 direcciones: alcanza para encuadrar sin recorrer todo en cada cuadro
+let nubeArmado = null, nubeJuego = null;
+function extremos(pts) {
+  const out = new Set();
+  for (let i = 0; i < 400; i++) {
+    const y = 1 - 2 * (i + 0.5) / 400, q = Math.sqrt(1 - y * y), a = i * 2.399963, x = Math.cos(a) * q, z = Math.sin(a) * q;
+    let best = null, bd = -Infinity;
+    for (const p of pts) { const d = p.x * x + p.y * y + p.z * z; if (d > bd) { bd = d; best = p; } }
+    out.add(best);
+  }
+  return [...out];
+}
 const _dir = new THREE.Vector3(), _fw = new THREE.Vector3(), _rt = new THREE.Vector3(), _up2 = new THREE.Vector3(), _p = new THREE.Vector3();
 const FIT_MH = 0.9, FIT_MV = 0.82; // fraccion de la pantalla que puede ocupar (ancho / alto)
-// cajas fijas: ARMADO = la union de todas las del armado (la pila explotada mas alta), JUEGO = modelo armado + todo el
-// recorrido de las pelotas. Entre el armado y el juego se pasa de una a otra junto con la camara.
-let boxArmado = null, boxJuego = null;
+// nubes fijas: ARMADO = todas las piezas en todo el armado, JUEGO = modelo armado + todo el recorrido de las pelotas.
+// Entre el armado y el juego se pasa de una a otra junto con la camara. Se centra lo que se ve y se acerca lo justo.
 function measureBallBox() {
-  if (!boxes) return;
-  boxArmado = new THREE.Box3(); for (const b of boxes) boxArmado.union(b);
-  boxJuego = boxes[boxes.length - 1].clone();
-  if (rec) for (const k of ['L', 'R']) for (let f = 0; f < rec.cuadros; f++) { recBall(k, f, _q); if (_q[3] > 0.5) boxJuego.expandByPoint(_p.set(_q[0], _q[2], -_q[1])); }
+  if (!nubeJuego) return;
+  const pts = nubeJuego;
+  if (rec) for (const k of ['L', 'R']) for (let f = 0; f < rec.cuadros; f++) { recBall(k, f, _q); if (_q[3] > 0.5) pts.push(new THREE.Vector3(_q[0], _q[2], -_q[1])); }
+  nubeJuego = extremos(pts);
 }
-function boxAt(frame) {
-  if (!boxArmado) measureBallBox();
-  const w = smooth01((frame - F_ARMADO_FIN) / (F_JUEGO + 4 - F_ARMADO_FIN));
-  _box.min.lerpVectors(boxArmado.min, boxJuego.min, w); _box.max.lerpVectors(boxArmado.max, boxJuego.max, w);
-  return _box;
+function fitNube(pts, target, th, tv, out) { // distancia y centro para que entren todos los puntos
+  out.target.copy(target);
+  for (let it = 0; it < 4; it++) {
+    let need = 0;
+    for (const q of pts) {
+      _p.subVectors(q, out.target); const pd = _p.dot(_dir);
+      need = Math.max(need, pd + Math.abs(_p.dot(_rt)) / (th * FIT_MH), pd + Math.abs(_p.dot(_up2)) / (tv * FIT_MV), pd + 0.05);
+    }
+    out.dist = need;
+    if (it === 3) break;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const q of pts) {
+      _p.subVectors(q, out.target); const d = need - _p.dot(_dir), x = _p.dot(_rt) / d, y = _p.dot(_up2) / d;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    out.target.addScaledVector(_rt, (x0 + x1) / 2 * need).addScaledVector(_up2, (y0 + y1) / 2 * need);
+  }
+  return out;
 }
+const _fa = { target: new THREE.Vector3(), dist: 1 }, _fj = { target: new THREE.Vector3(), dist: 1 };
 function fitCamera(o, frame) {
-  if (!boxes || state.override) return;
-  const bx = boxAt(frame);
-  let n = 0;
-  for (let c = 0; c < 8; c++) _pts[n++].set(c & 1 ? bx.max.x : bx.min.x, c & 2 ? bx.max.y : bx.min.y, c & 4 ? bx.max.z : bx.min.z);
+  if (!nubeArmado || state.override) return;
   applyFov(o.fov);
   const tv = Math.tan(camera.fov * DEG / 2), th = tv * camera.aspect;
   orbToPos({ ...o, dist: 1 }, _dir).sub(o.target).normalize();
   _fw.copy(_dir).negate(); _rt.crossVectors(_fw, camera.up).normalize(); _up2.crossVectors(_rt, _fw);
-  let need = 0;
-  for (let i = 0; i < n; i++) {
-    _p.subVectors(_pts[i], o.target);
-    const pd = _p.dot(_dir);
-    need = Math.max(need, pd + Math.abs(_p.dot(_rt)) / (th * FIT_MH), pd + Math.abs(_p.dot(_up2)) / (tv * FIT_MV), pd + 0.05);
-  }
-  o.dist = need; // siempre la distancia justa para la caja del tramo (las poses traen 1)
+  const w = smooth01((frame - F_ARMADO_FIN) / (F_JUEGO + 4 - F_ARMADO_FIN));
+  if (w < 1) fitNube(nubeArmado, o.target, th, tv, _fa);
+  if (w > 0) fitNube(nubeJuego, o.target, th, tv, _fj);
+  const A = w < 1 ? _fa : _fj, B = w > 0 ? _fj : _fa;
+  o.dist = lerp(A.dist, B.dist, w); o.target.lerpVectors(A.target, B.target, w);
 }
 
 // ---------- bucle ----------
@@ -843,7 +924,7 @@ const _v = new THREE.Vector3(), _q = [0, 0, 0, 0], _q2 = [0, 0, 0, 0];
 const btnFr = {};
 function tick(now) {
   const dt = Math.max(0, Math.min(0.1, (now - lastNow) / 1000)); lastNow = now;
-  fpsN++; if (now - fpsWin > 1000) { state.fps = Math.round(fpsN * 1000 / (now - fpsWin)); fpsN = 0; fpsWin = now; }
+  fpsN++; if (now - fpsWin > 1000) { state.fps = Math.round(fpsN * 1000 / (now - fpsWin)); fpsN = 0; fpsWin = now; cuidarFps(); }
   const instant = reduceMotion || state.snap;
 
   updateGuide(dt);
@@ -920,6 +1001,7 @@ function tick(now) {
     state.semi += (tSemi - state.semi) * (instant ? 1 : 1 - Math.exp(-dt * 8)); if (Math.abs(tSemi - state.semi) < 0.002) state.semi = tSemi; }
   updateFx(activeId, ghost, dt);
   updateHilos();
+  updatePiso(frame);
   if (tablaBorde) { tablaBorde.visible = state.solid < 0.98; tablaBorde.material.opacity = 0.9 * (1 - state.solid) * (ghost ? 0.5 : 1) * (1 - 0.6 * state.semi); }
 
   // --- camara ---
